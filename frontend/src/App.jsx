@@ -84,6 +84,9 @@ export default function App() {
       ) : (
         <TodoList todos={todos} onToggle={handleToggle} onDelete={handleDelete} />
       )}
-    </main>
+      <footer>
+        <p>This is a footer element</p>
+      </footer>
+    </main> 
   )
 }
