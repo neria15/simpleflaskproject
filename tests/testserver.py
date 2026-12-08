@@ -8,8 +8,10 @@ import sys
 import time
 import urllib.error
 import urllib.request
+import os
 
-BASE_URL = "http://backend:5000"  # the compose service name
+# "http://backend:5000"
+BASE_URL = os.getenv("BASE_URL", "http://backend:5000")  # the compose service name
 
 
 def try_create():
@@ -24,6 +26,12 @@ def try_create():
         body = json.loads(resp.read())
         return resp.status, body
 
+def test_todos_count():
+    with urllib.request.urlopen(f"{BASE_URL}/api/todos/count", timeout=5) as resp:
+        assert resp.status == 200
+        data = json.loads(resp.read())
+        assert "count" in data
+        return data
 
 def main():
     # The backend may still be booting; retry for a while before giving up.
@@ -31,7 +39,8 @@ def main():
         try:
             status, body = try_create()
             if status == 201 and body.get("title") == "Buy groceries":
-                print("TEST PASSED:", body)
+                count_data = test_todos_count()
+                print("TEST PASSED:", body, "COUNT:", count_data)
                 return 0
             print("TEST FAILED: unexpected response", status, body)
             return 1
